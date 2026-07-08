@@ -1,0 +1,10 @@
+{
+  "name": "jj-solo-ops",
+  "version": "0.2.0",
+  "description": "Practical Jujutsu workflow plugin for solo developers with guardrails, feature-focused skills, and safe shell hooks.",
+  "author": {
+    "name": "inovue"
+  },
+  "skills": "skills",
+  "hooks": "hooks/hooks.json"
+}

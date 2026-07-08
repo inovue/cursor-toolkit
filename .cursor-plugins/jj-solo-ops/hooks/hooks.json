@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "if [ -f .cursor-plugins/jj-solo-ops/hooks/run-guard.sh ]; then sh .cursor-plugins/jj-solo-ops/hooks/run-guard.sh; elif [ -f hooks/run-guard.sh ]; then sh hooks/run-guard.sh; else printf '%s' '{\"permission\":\"allow\"}'; fi",
+        "matcher": "\\bgit\\b|\\brm\\b|\\.git|\\.jj",
+        "failClosed": false,
+        "timeout": 5
+      }
+    ]
+  }
+}

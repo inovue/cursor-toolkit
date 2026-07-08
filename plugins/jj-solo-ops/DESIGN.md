@@ -12,19 +12,19 @@
    - Rationale: Cursor hooks are event-driven and suitable for allow/deny gates
      (see decision 5 below on why "ask" isn't part of that set in practice);
      business logic should stay in skills.
-5. No "ask" tier — only `deny` or `allow`+notice.
+5. No "ask" tier - only `deny` or `allow`+notice.
    - Rationale: as of 2026-07, Cursor's `beforeShellExecution` `permission: "ask"`
      is a confirmed, unfixed platform bug (Cursor staff acknowledged it across
      several forum threads: "beforeShellExecution returns permission: ask but
      sandboxed Agent shell still runs the command", "Hook ASK output not
      stopping agent", "Hook return value ask has no practical effect", "The
-     cursor hooks did not execute as expected" — first reports March 2026, no
+     cursor hooks did not execute as expected" - first reports March 2026, no
      ETA as of this writing). In every reproduction, `ask` behaved identically
      to `allow`: the command executed and only the JSON was logged, never
      surfaced as a confirmation prompt. Only `deny` (or exit code 2) reliably
      blocks. The original design had force-push, `branch -D`,
      `filter-branch`/`filter-repo`, `push --mirror`, and `reflog expire
-     --expire=now` all returning `"ask"` — meaning none of them were actually
+     --expire=now` all returning `"ask"` - meaning none of them were actually
      gated; they ran while merely printing a message nobody would see block
      anything. This was corrected by classifying each command as either a
      hard `deny` (irreversible or near-zero legitimate solo use: `push
@@ -35,7 +35,7 @@
      colocated repos anyway). **Revisit condition**: if Cursor ships a fix
      making `ask` actually block pending user confirmation, re-promote the
      `notice`-tier cases (force-push to a named personal branch, `branch -D`)
-     to real `ask` — they're marked as "would prefer ask" in
+     to real `ask` - they're marked as "would prefer ask" in
      `block-dangerous-git.py`.
    - Sources: forum.cursor.com threads "beforeShellExecution returns
      permission: ask but sandboxed Agent shell still runs the command"
@@ -64,7 +64,7 @@ relative to the plugin's own directory, or relative to the workspace root
 
 Rather than guess and risk a silently-broken guard, `hooks.json`'s command
 tries both candidate paths explicitly, using `[ -f ... ]` existence checks
-(not command exit status — see "A bug we found and fixed" below) to decide
+(not command exit status - see "A bug we found and fixed" below) to decide
 which one to invoke, and falls back to a hardcoded `allow` JSON if neither
 resolves. This was verified empirically (see "Verification performed") from
 both directories.
@@ -97,7 +97,7 @@ sh path/A || sh path/B || printf '...allow...'
 This is wrong: `||` treats **any non-zero exit** as "try the next command",
 and a correct `deny` result *is* a non-zero exit (2) by design. Empirically,
 this caused the chain to run `path/A` (which correctly printed `deny` and
-exited 2), then — because 2 is non-zero — fall through and *also* run the
+exited 2), then - because 2 is non-zero - fall through and *also* run the
 final `printf` fallback, concatenating a second `{"permission":"allow"}` onto
 stdout. Depending on how the caller parses stdout, this could silently
 downgrade a `deny` to `allow`, which is the worst possible failure mode for a
@@ -166,7 +166,7 @@ about:
   file was deleted so there is exactly one place to look for jj guidance in
   this repo.
 - A later review (2026-07) found that half of this plugin's guard tiers were
-  silently non-functional due to the Cursor `ask`-permission bug — see
+  silently non-functional due to the Cursor `ask`-permission bug - see
   decision 5 above. The guard was redesigned around a `deny`/`notice` split
   instead of `deny`/`ask`/`allow`.
 

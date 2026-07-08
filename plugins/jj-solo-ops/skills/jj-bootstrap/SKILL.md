@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 Set up `jj` with guardrails before daily development. Reached via `/jj-router`, not auto-triggered directly.
 
-## Profile (default: Balanced — don't ask up front)
+## Profile (default: Balanced - don't ask up front)
 
 Assume **Balanced** unless the user has explicitly said otherwise: rewrite freely on personal branches/bookmarks, never rewrite or force-push `trunk()`. The `jj-solo-ops` hook enforces the trunk half of this automatically, regardless of profile.
 
@@ -14,7 +14,7 @@ Only raise the profile question if the user asks for something stricter or loose
 - **Conservative**: prefer follow-up commits over rewriting even on personal branches.
 - **Rewrite-heavy**: squash/absorb aggressively before every push, even mid-stack.
 
-Don't gate any other step on this decision — it's an assumption to state once, not a checklist item to confirm.
+Don't gate any other step on this decision - it's an assumption to state once, not a checklist item to confirm.
 
 ## Steps
 

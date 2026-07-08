@@ -27,4 +27,3 @@ Use this loop during implementation work. Reached via `/jj-router`, not auto-tri
 Completion criteria:
 - each commit has one intent
 - history is readable without extra explanation
-

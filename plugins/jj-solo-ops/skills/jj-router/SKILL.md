@@ -12,5 +12,4 @@ Route to exactly one skill:
 
 If the request is ambiguous, ask one short clarifying question, then route.
 
-The 4 target skills are invocation-disabled on their own (`disable-model-invocation: true`) so they only ever get reached through this router — don't let them compete for the same trigger phrases.
-
+The 4 target skills are invocation-disabled on their own (`disable-model-invocation: true`) so they only ever get reached through this router - don't let them compete for the same trigger phrases.

@@ -21,9 +21,8 @@ Publish with explicit target and minimal surprise. Reached via `/jj-router`, not
    - Balanced / Rewrite-heavy: `jj squash` / `jj absorb` / `jj rebase` then push again
 5. Never rewrite trunk:
    - no force-push to `main`/`trunk`, under any profile
-   - the `jj-solo-ops` shell guard blocks trunk-targeted (or ambiguous) force-push at the Git level as a backstop, but don't rely on it — treat this as a hard personal rule
+   - the `jj-solo-ops` shell guard blocks trunk-targeted (or ambiguous) force-push at the Git level as a backstop, but don't rely on it - treat this as a hard personal rule
 
 Completion criteria:
 - push target is explicit
 - update flow is consistent with the active profile
-

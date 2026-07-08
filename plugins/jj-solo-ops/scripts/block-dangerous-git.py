@@ -11,27 +11,6 @@ decision on stdout. Design priorities, in order:
 3. Reduce false negatives from common obfuscations: env-var prefixes, sudo/
    command/exec wrappers, absolute paths, combined short flags (-uf), and
    command chaining (&&, ||, ;, |).
-
-This is a best-effort guardrail, not a sandbox. It does not defend against a
-deliberately adversarial agent trying to evade detection, and it does not
-attempt full shell-grammar correctness (subshells, backticks, process
-substitution are out of scope).
-
-## Why there is no "ask" tier
-
-Cursor's `beforeShellExecution` hook schema documents `permission: "ask"` as
-a supported value, but as of 2026-07 it is a confirmed, unfixed Cursor bug
-(see forum threads "beforeShellExecution returns permission: ask but ...
-still runs the command", "Hook ASK output not stopping agent", "Hook return
-value ask has no practical effect" — Cursor staff confirmed only `deny`
-actually blocks; `ask` and `allow` are both no-ops that let the command run).
-Shipping an "ask" verdict here would be strictly worse than shipping nothing:
-it would render a confirmation-looking message while the destructive command
-executes anyway, manufacturing false confidence. Every verdict below is
-therefore either `deny` (hard block, verified to work) or `notice` (soft
-allow with a message — no pretense of blocking). If Cursor fixes the bug,
-the borderline cases marked "would prefer ask" below are the ones to
-reconsider promoting to real `ask`.
 """
 import json
 import os
@@ -45,10 +24,6 @@ ASSIGNMENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 GLOBAL_GIT_FLAGS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace"}
 BOUNDARY_TOKENS = {"&&", "||", ";", "|", "(", ")", "&"}
 VCS_DIR_RE = re.compile(r"(^|/)\.(git|jj)(/.*)?$")
-
-# Branch names treated as trunk for force-push protection. Keep this in sync
-# with the `trunk()` revset alias set up in /jj-bootstrap — if your trunk is
-# named something else (e.g. "develop"), add it here too.
 TRUNK_BRANCH_NAMES = {"main", "master"}
 
 
@@ -62,9 +37,6 @@ def emit(payload, exit_code=0):
 
 
 def tokenize(command):
-    """Best-effort shell tokenization that respects quoting and splits on
-    common shell operators. Falls back to whitespace split on any parse
-    error (e.g. unbalanced quotes) so a weird string never crashes us."""
     try:
         lexer = shlex.shlex(command, posix=True, punctuation_chars="&;|()<>")
         lexer.whitespace_split = True
@@ -112,8 +84,6 @@ def skip_wrappers(tokens):
 
 
 def find_git_subcommand(tokens):
-    """Given tokens starting at the git invocation, skip global flags and
-    return (subcommand, remaining_args), or (None, []) if none is found."""
     args = tokens[1:]
     i = 0
     while i < len(args):
@@ -143,10 +113,6 @@ def flag_present(args, long_names, short_char):
 
 
 def extract_ref_branch_name(token):
-    """Best-effort extraction of the destination branch name from a push
-    refspec token, e.g. 'HEAD:main' -> 'main', '+feature' -> 'feature',
-    'refs/heads/main' -> 'main'. Returns None for delete-refspecs (':name')
-    since those don't push anything to that name."""
     tok = token[1:] if token.startswith("+") else token
     if ":" in tok:
         _, _, dst = tok.rpartition(":")
@@ -157,17 +123,8 @@ def extract_ref_branch_name(token):
 
 
 def classify_push_force_target(args):
-    """Classify the destination of a force-push style command using only the
-    positional (non-flag) arguments, since we don't have real repo state.
-
-    Returns "trunk" (matches TRUNK_BRANCH_NAMES or destination is unclear —
-    ambiguous defaults to the safe/protected outcome), or "personal" (an
-    explicit non-trunk branch/refspec was named)."""
     positionals = [a for a in args if not a.startswith("-")]
     if len(positionals) < 2:
-        # `git push --force` (no remote/refspec) or `git push --force origin`
-        # (remote only, branch implied) — can't tell which branch this
-        # affects, so treat it as if it could be trunk.
         return "trunk"
 
     _remote, *refspecs = positionals
@@ -207,10 +164,6 @@ def check_git(cleaned):
         return "deny", "git clean -f permanently deletes untracked files."
 
     if subcommand == "push" and "--mirror" in args:
-        # Rewrites/deletes every ref on the remote, not just one branch.
-        # Legitimate need for this in solo daily work is ~never; block
-        # unconditionally rather than pretend to gate it (see module
-        # docstring on why there's no working "ask").
         return "deny", "git push --mirror can overwrite or delete every ref on the remote, including trunk."
 
     if subcommand == "push" and flag_present(
@@ -223,19 +176,12 @@ def check_git(cleaned):
                 "Force push targets trunk/main, or no branch was named so it might. "
                 "Force-pushing trunk is never allowed, even solo.",
             )
-        # Would prefer "ask" here (confirm it's really a personal branch) if
-        # Cursor's ask permission worked; it doesn't, so allow with a notice.
         return "notice", "Force push to an explicitly-named non-trunk branch. Verify that's really what you meant."
 
     if subcommand == "branch" and flag_present(args, set(), "D"):
-        # Local branch deletion. Colocated jj repos generally recover this
-        # via `jj op log` / `jj undo` (see /jj-recover), so this is lower
-        # risk than the deny-tier commands above — allow with a reminder.
-        return "notice", "git branch -D discards a local branch forcibly. `jj op log`/`jj undo` can usually recover it if colocated — verify before assuming so."
+        return "notice", "git branch -D discards a local branch forcibly. `jj op log`/`jj undo` can usually recover it if colocated - verify before assuming so."
 
     if subcommand in ("filter-branch", "filter-repo"):
-        # History-rewriting tools with essentially no legitimate use in a
-        # solo daily loop; block unconditionally rather than pretend to gate.
         return "deny", "History-rewriting command detected; not a normal part of solo daily work. Run it manually outside the agent shell if truly needed."
 
     if subcommand == "reflog" and "expire" in args and any(
@@ -247,7 +193,6 @@ def check_git(cleaned):
 
 
 def check_segment(tokens):
-    """Return ("deny"|"notice"|None, reason) for one command segment."""
     if not tokens:
         return None, None
 
@@ -305,7 +250,7 @@ def main():
 
     try:
         verdict, reason = analyze(command)
-    except Exception as exc:  # last-resort safety net; never crash the shell
+    except Exception as exc:
         sys.stderr.write("jj-solo-ops guard error (failing open): %r\n" % (exc,))
         emit({"permission": "allow"})
         return
@@ -329,8 +274,6 @@ def main():
         return
 
     if verdict == "notice":
-        # permission stays "allow" on purpose — see module docstring on why
-        # "ask" is not used. This is a heads-up, not a gate.
         emit(
             {
                 "permission": "allow",

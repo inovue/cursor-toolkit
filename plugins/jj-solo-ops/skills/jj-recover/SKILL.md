@@ -21,9 +21,8 @@ Recover in escalating order. Prefer smallest safe move first. Reached via `/jj-r
 5. In colocated repos after mutating Git commands:
    - run `jj st` and verify imported ref changes before further edits
 
-Known quirk: `jj absorb` deliberately skips ambiguous lines (multiple candidate parent commits touched the same line) rather than guessing — if a change didn't absorb where expected, that's why; squash/rebase it manually instead of assuming a bug.
+Known quirk: `jj absorb` deliberately skips ambiguous lines (multiple candidate parent commits touched the same line) rather than guessing - if a change didn't absorb where expected, that's why; squash/rebase it manually instead of assuming a bug.
 
 Completion criteria:
 - repo state matches intended branch/bookmark topology
 - user can explain which operation was reverted/restored
-

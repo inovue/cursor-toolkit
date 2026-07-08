@@ -1,0 +1,15 @@
+{
+  "name": "cursor-toolkit-marketplace",
+  "owner": "inovue",
+  "metadata": {
+    "displayName": "Inovue Cursor Toolkit",
+    "description": "Workspace for maintaining and expanding Cursor plugins and skills.",
+    "repository": "https://github.com/inovue/cursor-toolkit"
+  },
+  "plugins": [
+    {
+      "name": "jj-solo-ops",
+      "path": "plugins/jj-solo-ops"
+    }
+  ]
+}

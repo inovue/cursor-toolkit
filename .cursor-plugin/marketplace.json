@@ -10,10 +10,6 @@
     {
       "name": "jj-solo-ops",
       "path": "plugins/jj-solo-ops"
-    },
-    {
-      "name": "context-guardian",
-      "path": "plugins/context-guardian"
     }
   ]
 }

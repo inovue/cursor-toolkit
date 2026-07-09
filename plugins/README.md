@@ -1,17 +1,16 @@
 # plugins
 
-Self-contained Cursor plugin bundles. Each plugin is a distributable unit (skills, hooks, scripts, etc.).
+Self-contained Cursor plugin bundles. The active plugin is `jj-solo-ops`.
 
 **Agents:** see [`../AGENTS.md`](../AGENTS.md) for routing — do not duplicate plugin guidance here.
 
-## Current plugins
+## Current plugin
 
 | Plugin | Path | Purpose |
 |--------|------|---------|
 | jj-solo-ops | `plugins/jj-solo-ops/` | Jujutsu solo workflow skills + destructive-git shell guard |
-| context-guardian | `plugins/context-guardian/` | Keeps AGENTS.md / rules / skills in sync with the repo automatically via sessionStart/stop hooks |
 
-## Add a plugin
+## Add another plugin
 
 Follow [`../docs/add-a-plugin.md`](../docs/add-a-plugin.md).
 

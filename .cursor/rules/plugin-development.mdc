@@ -10,8 +10,8 @@ Procedure: `docs/add-a-plugin.md`. Orientation: `AGENTS.md`.
 
 ## Structure
 
-- Manifest: `plugins/<name>/.cursor-plugin/plugin.json`
-- Human docs: `plugins/<name>/README.md` (install + verify commands)
+- Manifest: `plugins/<plugin-name>/.cursor-plugin/plugin.json` (today: `plugins/jj-solo-ops/.cursor-plugin/plugin.json`)
+- Human docs: `plugins/<plugin-name>/README.md` (today: `plugins/jj-solo-ops/README.md`, include install + verify commands)
 - Skills: `skills/<skill-name>/SKILL.md` with YAML frontmatter (`name`, `description`)
 
 ## Skill routing pattern (jj-solo-ops model)
@@ -29,4 +29,4 @@ Procedure: `docs/add-a-plugin.md`. Orientation: `AGENTS.md`.
 ## Before finishing
 
 1. `node scripts/validate-template.mjs`
-2. If guard logic changed: `python3 plugins/<name>/scripts/test_*.py`
+2. If guard logic changed: run the matching plugin test file under `plugins/*/scripts/test_*.py`

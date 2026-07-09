@@ -1,0 +1,14 @@
+---
+description: Conventions for docs/ and scripts/ maintenance
+globs: docs/**,scripts/**
+alwaysApply: false
+---
+
+# Docs and validation
+
+- `AGENTS.md` is the agent orientation hub — link to it instead of duplicating routing tables.
+- `docs/add-a-plugin.md` is the canonical plugin-scaffolding procedure.
+- `plugins/README.md` is a short pointer; detailed steps stay in `docs/`.
+- `scripts/validate-template.mjs` is the single structural validator — extend it when adding new required files, do not create parallel check scripts.
+
+When updating docs after a structural change, update the smallest set: affected plugin README, `docs/add-a-plugin.md` if the procedure changed, and `AGENTS.md` only if routing or invariants changed.

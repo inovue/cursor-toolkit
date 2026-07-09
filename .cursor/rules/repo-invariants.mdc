@@ -1,0 +1,14 @@
+---
+description: Critical invariants for cursor-toolkit — read AGENTS.md for full routing
+alwaysApply: true
+---
+
+# cursor-toolkit invariants
+
+This is a **Cursor Marketplace plugin monorepo**, not an app. Full routing: `AGENTS.md`.
+
+- Plugin bundles live only under `plugins/<name>/` — never at repo root.
+- Register plugins in `.cursor-plugin/marketplace.json`; `plugin.json` `name` must match.
+- After structural edits: `node scripts/validate-template.mjs`.
+- jj guidance: route via `plugins/jj-solo-ops/skills/jj-router` — do not add root `.agents/skills/` or duplicate skill content.
+- Hook guard edits: change `block-dangerous-git.py` + `test_block_dangerous_git.py` together; hooks use `deny` or `allow`+`notice` only (never `ask`).

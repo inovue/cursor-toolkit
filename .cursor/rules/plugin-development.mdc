@@ -1,0 +1,32 @@
+---
+description: Conventions when editing files under plugins/
+globs: plugins/**
+alwaysApply: false
+---
+
+# Plugin development
+
+Procedure: `docs/add-a-plugin.md`. Orientation: `AGENTS.md`.
+
+## Structure
+
+- Manifest: `plugins/<name>/.cursor-plugin/plugin.json`
+- Human docs: `plugins/<name>/README.md` (install + verify commands)
+- Skills: `skills/<skill-name>/SKILL.md` with YAML frontmatter (`name`, `description`)
+
+## Skill routing pattern (jj-solo-ops model)
+
+- One **router** skill handles intent dispatch.
+- Leaf/workflow skills set `disable-model-invocation: true` so only the router triggers them.
+- Do not create competing auto-invoked skills for the same domain.
+
+## Hooks
+
+- Config: `hooks/hooks.json`; launcher resolves paths via `[ -f ... ]` existence checks, not `||` on exit codes.
+- Logic stays in `scripts/`; hooks are thin gates only.
+- `failClosed: false` for personal productivity guards — degrade to `allow` on missing deps.
+
+## Before finishing
+
+1. `node scripts/validate-template.mjs`
+2. If guard logic changed: `python3 plugins/<name>/scripts/test_*.py`

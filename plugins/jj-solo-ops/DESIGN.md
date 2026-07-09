@@ -1,5 +1,7 @@
 # jj-solo-ops design notes
 
+> **Agents:** deep-dive reference only. For task routing and what not to load, see [`../../AGENTS.md`](../../AGENTS.md).
+
 ## Research-backed design decisions
 
 1. Bundle as a Cursor plugin, not only standalone skill files.

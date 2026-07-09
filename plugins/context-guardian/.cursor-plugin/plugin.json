@@ -1,0 +1,10 @@
+{
+  "name": "context-guardian",
+  "version": "0.1.0",
+  "description": "Keeps AGENTS.md, .cursor/rules, and skills in sync with the real repo structure automatically, so future agent sessions never waste tokens on stale, missing, or contradictory context.",
+  "author": {
+    "name": "inovue"
+  },
+  "skills": "skills",
+  "hooks": "hooks/hooks.json"
+}

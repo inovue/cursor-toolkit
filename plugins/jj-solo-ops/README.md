@@ -2,6 +2,8 @@
 
 Cursor plugin for practical solo development with Jujutsu (`jj`).
 
+Repo-level agent guide: [`../../AGENTS.md`](../../AGENTS.md).
+
 ## What this plugin provides
 
 - Skill router for `jj` workflows (`jj-router` -> bootstrap / daily / publish / recover)

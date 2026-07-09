@@ -1,35 +1,37 @@
 # Add a plugin
 
-This repository supports adding multiple plugins over time.
+Canonical procedure for adding a plugin to this monorepo. Agent orientation: [`../AGENTS.md`](../AGENTS.md).
 
 ## 1) Create a plugin folder
 
-Create a new folder under `plugins/<plugin-name>`:
-
 ```text
 plugins/<plugin-name>/
-  .cursor-plugin/plugin.json
-  README.md
-  skills/
-  hooks/
-  agents/
-  commands/
-  scripts/
+  .cursor-plugin/plugin.json   # required
+  README.md                    # required — install + verify steps
+  skills/                      # optional
+  hooks/                       # optional
+  scripts/                     # optional
+  agents/                      # optional
+  commands/                    # optional
 ```
 
-At minimum, only create the directories your plugin actually uses.
+Only create directories your plugin actually uses.
 
 ## 2) Add plugin manifest
 
-Add `.cursor-plugin/plugin.json` and ensure:
+`plugins/<plugin-name>/.cursor-plugin/plugin.json`:
 
-- `name` is lowercase kebab-case and unique
-- `version`, `description`, `author` are present
-- relative paths (for `skills`, `hooks`, etc.) are correct
+- `name` — lowercase kebab-case, unique across this repo
+- `version`, `description`, `author` — required
+- Relative paths (`skills`, `hooks`, etc.) must point to existing directories
 
-## 3) Register plugin in marketplace.json
+### Skill routing (recommended for multi-skill plugins)
 
-Append a new entry to `.cursor-plugin/marketplace.json`:
+If a plugin has several related skills, use a **router** skill for intent dispatch and set `disable-model-invocation: true` on leaf skills so they do not compete for auto-trigger. See `plugins/jj-solo-ops/skills/jj-router/SKILL.md` as the reference pattern.
+
+## 3) Register in marketplace.json
+
+Append to `.cursor-plugin/marketplace.json`:
 
 ```json
 {
@@ -38,17 +40,26 @@ Append a new entry to `.cursor-plugin/marketplace.json`:
 }
 ```
 
-## 4) Validate
+`name` must exactly match `plugin.json` `name`.
 
-Run:
+## 4) Validate
 
 ```bash
 node scripts/validate-template.mjs
 ```
 
-Fix any reported missing folders/files before publishing.
+Fix all reported errors before finishing.
+
+## 5) Plugin README
+
+Each plugin needs `plugins/<plugin-name>/README.md` with:
+
+- What the plugin provides
+- Local install steps (Cursor Customize → add plugin path)
+- Verify commands (tests, smoke checks)
 
 ## Notes
 
-- Current canonical plugin path is `plugins/jj-solo-ops`.
-- Keep all new and existing plugins in `plugins/` for consistency.
+- Keep all plugins under `plugins/` for consistency.
+- Do not add root-level `.agents/skills/` — skills belong inside plugin bundles.
+- Hook changes that affect guard logic require regression tests in `scripts/`.
